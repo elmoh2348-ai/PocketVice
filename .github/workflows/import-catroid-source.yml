@@ -30,7 +30,8 @@ jobs:
           set -euo pipefail
           cd target
 
-          if git fetch origin catroid-base; then
+          if git ls-remote --exit-code --heads origin catroid-base >/dev/null 2>&1; then
+            git fetch origin catroid-base
             git checkout -B catroid-base FETCH_HEAD
           else
             git checkout --orphan catroid-base
@@ -40,7 +41,7 @@ jobs:
           cp -a ../upstream/. .
           git add -f -A
 
-          if git diff --cached --quiet; then
+          if [ -z "$(git status --porcelain)" ]; then
             echo "Source branch is already up to date."
             exit 0
           fi
