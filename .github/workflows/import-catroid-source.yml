@@ -38,7 +38,7 @@ jobs:
           fi
 
           git rm -rf . || true
-          tar --exclude='./.git' -C ../upstream -cf - . | tar -xf -
+          tar --exclude='./.git' --exclude='./.github/workflows' -C ../upstream -cf - . | tar -xf -
           git add -f -A
 
           if [ -z "$(git status --porcelain)" ]; then
