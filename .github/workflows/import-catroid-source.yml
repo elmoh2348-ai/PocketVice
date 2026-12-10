@@ -38,7 +38,7 @@ jobs:
           fi
 
           git rm -rf . || true
-          cp -a ../upstream/. .
+          tar --exclude='./.git' -C ../upstream -cf - . | tar -xf -
           git add -f -A
 
           if [ -z "$(git status --porcelain)" ]; then
