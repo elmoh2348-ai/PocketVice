@@ -1,0 +1,51 @@
+name: Import Catroid source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official Catroid source
+        uses: actions/checkout@v4
+        with:
+          repository: Catrobat/Catroid
+          ref: develop
+          path: upstream
+
+      - name: Check out PocketVice repository
+        uses: actions/checkout@v4
+        with:
+          path: target
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Copy source into a separate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd target
+
+          if git fetch origin catroid-base; then
+            git checkout -B catroid-base FETCH_HEAD
+          else
+            git checkout --orphan catroid-base
+          fi
+
+          git rm -rf . || true
+          cp -a ../upstream/. .
+          git add -f -A
+
+          if git diff --cached --quiet; then
+            echo "Source branch is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import official Catrobat Catroid develop source"
+          git push origin catroid-base
